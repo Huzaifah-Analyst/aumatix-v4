@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aumatix — Soft Geometry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5ecdc;
+    --paper-2:#ecdfc7;
+    --ink:#231a14;
+    --ink-soft:#5a4a3c;
+    --brown:#6b3a1a;
+    --peach:#ff9d6c;
+    --peach-deep:#ec6a3a;
+    --sky:#a8c8e8;
+    --sage:#b8c79a;
+    --rule:#231a141a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Sora",system-ui,sans-serif;overflow-x:hidden}
+  .mono{font-family:"DM Mono",ui-monospace,monospace;letter-spacing:.02em}
+  a{color:inherit}
+
+  /* subtle grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.25;
+    background-image: radial-gradient(rgba(35,26,20,.05) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  /* NAV — pill */
+  .nav{
+    position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;
+    background:#f5ecdcd0;backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border:1px solid var(--rule); border-radius:999px;
+    padding:8px 8px 8px 22px;display:flex;align-items:center;gap:8px;
+    font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.06em;
+    box-shadow:0 6px 24px #231a1410;
+  }
+  .nav .logo{font-family:"Sora";font-weight:700;font-size:18px;letter-spacing:-0.04em;margin-right:14px;display:flex;align-items:center;gap:8px}
+  .nav .logo .o{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--peach-deep));display:inline-block}
+  .nav a{text-decoration:none;padding:8px 14px;border-radius:999px;transition:background .2s}
+  .nav a:hover{background:var(--paper-2)}
+  .nav .cta{background:var(--ink);color:var(--paper);padding:10px 18px}
+  .nav .cta:hover{background:var(--brown)}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;position:relative;
+    padding:140px 40px 60px;
+    display:flex;flex-direction:column;justify-content:center;
+    overflow:hidden;
+  }
+  .hero .eyebrow{
+    font-family:"DM Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.16em;
+    display:flex;gap:14px;align-items:center;color:var(--ink-soft);margin-bottom:36px;
+    position:relative;z-index:3;
+  }
+  .hero .eyebrow .pill{
+    background:var(--peach);color:var(--brown);padding:5px 12px;border-radius:999px;letter-spacing:.1em;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .hero .eyebrow .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brown);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(.6)}}
+  .hero h1{
+    font-family:"Sora";font-weight:700;
+    font-size:clamp(64px,11.5vw,196px);
+    line-height:.9;letter-spacing:-0.045em;margin:0;position:relative;z-index:3;
+    text-wrap: balance;
+  }
+  .hero h1 .peach{background:linear-gradient(110deg,var(--peach-deep),var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 .o{
+    display:inline-block;width:.85em;height:.85em;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #ffd1aa, var(--peach) 40%, var(--peach-deep) 90%);
+    vertical-align:-0.06em;margin:0 .02em;
+    box-shadow: 0 18px 40px #ec6a3a44, inset -8px -10px 22px #b34a1c33;
+    animation: bounce 3.6s ease-in-out infinite;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) rotate(8deg)}}
+  .hero .lower{
+    margin-top:48px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:end;position:relative;z-index:3;
+  }
+  .hero .lede{font-size:19px;line-height:1.5;max-width:42ch;margin:0;color:var(--ink-soft)}
+  .hero .lede b{color:var(--ink);font-weight:500}
+  .hero .meta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+  .hero .meta-row .chip{
+    background:var(--paper-2);border:1px solid var(--rule);
+    padding:10px 16px;border-radius:999px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.06em;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .hero .meta-row .chip .dot{width:8px;height:8px;border-radius:50%}
+  .hero .meta-row .chip.now .dot{background:#54a96a}
+  .hero .meta-row .chip.soon .dot{background:var(--peach-deep)}
+  .hero .cta-row{display:flex;gap:10px;margin-top:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:999px;
+    font-family:"Sora";font-weight:500;font-size:16px;text-decoration:none;
+    transition: transform .25s ease, background .25s, color .25s;
+  }
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:var(--brown);transform:translateY(-3px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px)}
+
+  /* floating soft orbs */
+  .orb{
+    position:absolute;border-radius:50%;
+    filter: blur(0px);
+    pointer-events:none;z-index:1;
+    will-change: transform;
+  }
+  .orb-1{
+    width:480px;height:480px;right:-120px;top:8vh;
+    background: radial-gradient(circle at 30% 30%, #ffd1aa, var(--peach) 45%, var(--peach-deep) 90%);
+    box-shadow:0 40px 100px #ec6a3a33, inset -30px -40px 80px #a83b1c33;
+    animation: drift1 18s ease-in-out infinite;
+  }
+  .orb-2{
+    width:200px;height:200px;left:54vw;top:62vh;
+    background: radial-gradient(circle at 30% 30%, #d4ebff, var(--sky) 55%, #6798c4 95%);
+    box-shadow:0 22px 60px #6798c440, inset -10px -16px 40px #4775a166;
+    animation: drift2 22s ease-in-out infinite;
+  }
+  .orb-3{
+    width:130px;height:130px;left:9vw;top:74vh;
+    background: radial-gradient(circle at 30% 30%, #e8efcf, var(--sage) 55%, #8aa07a 95%);
+    box-shadow:0 18px 40px #8aa07a55, inset -8px -10px 30px #6c8160aa;
+    animation: drift3 16s ease-in-out infinite;
+  }
+  @keyframes drift1{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-40px,30px) rotate(8deg)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px) scale(1.08)}}
+  @keyframes drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px) rotate(-12deg)}}
+
+  /* MARQUEE — soft, slow */
+  .marquee{
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+    padding:28px 0;background:var(--paper);overflow:hidden;position:relative;
+  }
+  .marquee .track{display:flex;gap:60px;white-space:nowrap;animation:mq 38s linear infinite;font-family:"Sora";font-weight:700;font-size:64px;letter-spacing:-0.04em;line-height:1;color:var(--brown)}
+  .marquee .track .o{
+    display:inline-block;width:.7em;height:.7em;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #ffd1aa, var(--peach));
+    vertical-align:-.05em;margin:0 .1em;
+  }
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* SECTION */
+  section{padding:120px 40px 80px;position:relative}
+  .sec-head{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:end;margin-bottom:48px}
+  .sec-head .num{
+    font-family:"DM Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--peach-deep);
+    background:var(--paper-2);padding:8px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;align-self:end;
+  }
+  .sec-head .num::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--peach-deep)}
+  .sec-head h2{
+    font-family:"Sora";font-weight:700;font-size:clamp(40px,6vw,96px);line-height:.93;letter-spacing:-0.045em;margin:0;
+    text-wrap:balance;
+  }
+  .sec-head h2 .peach{color:var(--peach-deep)}
+  .sec-head .right{font-family:"DM Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);max-width:240px;text-align:right;align-self:end}
+
+  /* SERVICES — pillow cards */
+  .pillows{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .pillow{
+    background:var(--paper-2);border-radius:36px;padding:36px 30px;position:relative;overflow:hidden;
+    min-height:440px;display:flex;flex-direction:column;
+    box-shadow: 0 1px 0 #fffefb inset, 0 18px 40px #231a1408;
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+  }
+  .pillow:hover{transform:translateY(-8px);box-shadow:0 1px 0 #fffefb inset, 0 28px 60px #231a1418}
+  .pillow .num{font-family:"DM Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:16px;display:flex;justify-content:space-between}
+  .pillow h3{font-family:"Sora";font-weight:700;font-size:42px;line-height:.97;letter-spacing:-0.04em;margin:0 0 12px}
+  .pillow h3 .peach{color:var(--peach-deep)}
+  .pillow p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0 0 18px;max-width:34ch}
+  .pillow ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+  .pillow li{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.06em;color:var(--ink-soft);display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--rule)}
+  .pillow li b{color:var(--ink);font-weight:500}
+  .pillow .shape{
+    position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #ffd1aa, var(--peach) 50%, var(--peach-deep) 95%);
+    box-shadow:inset -15px -20px 50px #b34a1c44;
+    opacity:.95;
+  }
+  .pillow.b .shape{background:radial-gradient(circle at 30% 30%, #d4ebff, var(--sky) 55%, #6798c4 95%);box-shadow:inset -10px -16px 40px #4775a166}
+  .pillow.c .shape{background:radial-gradient(circle at 30% 30%, #e8efcf, var(--sage) 55%, #8aa07a 95%);box-shadow:inset -10px -14px 36px #6c8160aa}
+  .pillow .arrow{
+    width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;align-self:flex-start;margin-top:auto;
+    transition: transform .3s, background .3s;
+    position:relative;z-index:2;
+  }
+  .pillow:hover .arrow{transform:rotate(-45deg);background:var(--brown)}
+
+  /* WORK — soft tiles */
+  .work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .w-card{
+    background:var(--paper-2);border-radius:32px;padding:24px;position:relative;overflow:hidden;
+    transition: transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .w-card:hover{transform:translateY(-6px) rotate(-.5deg)}
+  .w-card.feature{grid-column:span 2}
+  .w-card .ph{
+    aspect-ratio: 16/9;border-radius:22px;position:relative;overflow:hidden;
+    background: linear-gradient(135deg, #ffd1aa, var(--peach) 50%, var(--peach-deep));
+  }
+  .w-card.b .ph{background:linear-gradient(135deg, #d4ebff, var(--sky) 50%, #6798c4)}
+  .w-card.c .ph{background:linear-gradient(135deg, #e8efcf, var(--sage) 50%, #8aa07a)}
+  .w-card.d .ph{background:linear-gradient(135deg, #f4d4cb, #c98a78 50%, #874c3d)}
+  .w-card.e .ph{background:linear-gradient(135deg, #fff3d1, #f4c574 50%, #c89236)}
+  .w-card .ph .orb-mini{
+    position:absolute;width:55%;height:80%;border-radius:50%;left:8%;top:10%;
+    background:radial-gradient(circle at 30% 30%, #ffffffa0, transparent 50%);
+    mix-blend-mode:overlay;
+  }
+  .w-card .ph .lbl{
+    position:absolute;left:20px;bottom:20px;background:#f5ecdcdd;backdrop-filter:blur(12px);
+    padding:8px 14px;border-radius:999px;font-family:"DM Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;
+  }
+  .w-card .meta{padding:18px 8px 4px;display:flex;justify-content:space-between;align-items:end;gap:18px}
+  .w-card .meta h3{font-family:"Sora";font-weight:700;font-size:36px;line-height:1;letter-spacing:-0.035em;margin:0}
+  .w-card .meta .yr{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase}
+  .w-card .descr{font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin:8px 0 12px;padding:0 8px;max-width:48ch}
+  .w-card .tags{display:flex;gap:6px;padding:0 8px;flex-wrap:wrap}
+  .w-card .tag{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);padding:5px 10px;border-radius:999px;color:var(--ink-soft)}
+
+  /* PROCESS */
+  .timeline{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:24px;
+  }
+  .t-step{
+    background:var(--paper-2);border-radius:28px;padding:28px;position:relative;min-height:260px;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .t-step:hover{transform:translateY(-6px)}
+  .t-step:nth-child(1){background:linear-gradient(180deg,#fff3d1,var(--paper-2))}
+  .t-step:nth-child(2){background:linear-gradient(180deg,#ffe3c8,var(--paper-2))}
+  .t-step:nth-child(3){background:linear-gradient(180deg,#ffd1aa,var(--paper-2))}
+  .t-step:nth-child(4){background:linear-gradient(180deg,#ffb887,var(--paper-2))}
+  .t-step .circle{
+    width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;font-family:"Sora";font-weight:700;font-size:24px;letter-spacing:-0.02em;
+    margin-bottom:18px;
+  }
+  .t-step h4{font-family:"Sora";font-weight:700;font-size:24px;line-height:1.1;letter-spacing:-0.025em;margin:0 0 8px}
+  .t-step p{font-size:14px;line-height:1.55;color:var(--ink-soft);margin:0 0 14px}
+  .t-step .day{font-family:"DM Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;background:var(--paper);padding:5px 10px;border-radius:999px;color:var(--ink-soft);display:inline-block}
+
+  /* CLIENTS */
+  .clients-row{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  }
+  .cpill{
+    background:var(--paper-2);padding:18px 22px;border-radius:24px;
+    font-family:"Sora";font-weight:500;font-size:20px;letter-spacing:-0.02em;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    transition: background .3s, transform .3s;
+    cursor:pointer;
+  }
+  .cpill:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px)}
+  .cpill small{font-family:"DM Mono",monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:400}
+  .cpill:hover small{color:var(--paper)}
+
+  /* QUOTE pillows */
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+  .qp{
+    background:var(--paper-2);border-radius:32px;padding:32px 28px;position:relative;
+  }
+  .qp .mark{font-family:"Sora";font-weight:800;font-size:80px;line-height:.6;color:var(--peach-deep);letter-spacing:-0.05em}
+  .qp p{font-size:18px;line-height:1.4;margin:0 0 22px;letter-spacing:-0.01em;text-wrap:pretty}
+  .qp .who{display:flex;align-items:center;gap:12px;font-family:"DM Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft)}
+  .qp .who .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--peach-deep))}
+  .qp:nth-child(2) .who .av{background:linear-gradient(135deg,var(--sky),#6798c4)}
+  .qp:nth-child(3) .who .av{background:linear-gradient(135deg,var(--sage),#6c8160)}
+
+  /* CONTACT */
+  .contact{
+    margin: 60px 24px 24px;border-radius:48px;
+    background: radial-gradient(120% 100% at 80% 0%, #ffd1aa 0%, var(--peach) 30%, var(--peach-deep) 70%, var(--brown) 100%);
+    color:var(--paper);padding:120px 60px 80px;position:relative;overflow:hidden;
+  }
+  .contact h2{
+    font-family:"Sora";font-weight:700;font-size:clamp(56px,10vw,168px);line-height:.88;letter-spacing:-0.05em;margin:0 0 32px;color:var(--paper);
+    text-wrap:balance;position:relative;z-index:3;
+  }
+  .contact h2 .o{display:inline-block;width:.78em;height:.78em;border-radius:50%;background:var(--paper);vertical-align:-0.04em;margin:0 .04em;box-shadow:inset -10px -14px 30px #ec6a3a55}
+  .contact .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:48px;position:relative;z-index:3}
+  .contact .big-btn{
+    display:inline-flex;align-items:center;gap:18px;background:var(--paper);color:var(--ink);
+    padding:22px 32px;border-radius:999px;font-family:"Sora";font-weight:700;font-size:22px;text-decoration:none;
+    transition: transform .25s, background .25s;
+  }
+  .contact .big-btn:hover{transform:translateY(-4px);background:var(--ink);color:var(--paper)}
+  .contact .big-btn svg{width:24px;height:24px}
+  .contact .ghost{
+    display:inline-flex;align-items:center;gap:12px;background:transparent;color:var(--paper);
+    padding:22px 28px;border-radius:999px;border:1.5px solid #f5ecdc66;text-decoration:none;font-family:"Sora";font-weight:500;font-size:18px;
+  }
+  .contact .ghost:hover{background:#f5ecdc18}
+  .contact .info{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:32px;padding-top:32px;border-top:1px solid #f5ecdc40;position:relative;z-index:3}
+  .contact .info b{display:block;font-family:"DM Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#f5ecdc99;font-weight:400;margin-bottom:8px}
+  .contact .info a{color:var(--paper);text-decoration:none;font-family:"Sora";font-weight:500;font-size:17px}
+  .contact .info a:hover{text-decoration:underline;text-underline-offset:4px}
+  .contact .orb-big{
+    position:absolute;width:520px;height:520px;border-radius:50%;
+    right:-160px;bottom:-180px;
+    background: radial-gradient(circle at 30% 30%, #fff8e8, #ffd1aa 50%, var(--peach) 90%);
+    box-shadow:inset -50px -60px 120px #b34a1c66;
+    opacity:.95;animation:float 14s ease-in-out infinite;
+    z-index:1;
+  }
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,-20px) scale(1.05)}}
+
+  /* FOOTER */
+  footer{padding:30px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:"DM Mono",monospace;font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em}
+
+  /* responsive */
+  @media (max-width:920px){
+    .hero{padding:120px 20px 60px}
+    .hero .lower{grid-template-columns:1fr;gap:24px}
+    .hero .meta-row{justify-content:flex-start}
+    .pillows,.work-grid,.timeline,.clients-row,.quotes,.contact .info{grid-template-columns:1fr}
+    .w-card.feature{grid-column:span 1}
+    section{padding:80px 20px 50px}
+    .sec-head{grid-template-columns:1fr;gap:10px}
+    .sec-head .right{text-align:left}
+    .contact{padding:80px 24px 40px;margin:24px 12px}
+    .nav{font-size:11px;padding:6px 6px 6px 14px}
+    .nav .links a:not(.cta){display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <span class="logo"><span class="o"></span>aumatix</span>
+  <a href="#services">Services</a>
+  <a href="#work">Work</a>
+  <a href="#process">Process</a>
+  <a href="#voices">Voices</a>
+  <a class="cta" href="#contact">Let's talk →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="eyebrow">
+    <span class="pill">Open · Booking Jul–Sep '26</span>
+    Aumatix Solutions · est. Karachi 2021
+  </div>
+  <h1>
+    s<span class="o"></span>ftware<br/>
+    that feels <span class="peach">warm</span>.
+  </h1>
+  <div class="lower">
+    <p class="lede">
+      <b>Aumatix</b> is a small studio that designs websites, AI agents and automation systems for teams who want their tools to feel a little less robotic. We build with care and ship with patience.
+    </p>
+    <div>
+      <div class="meta-row">
+        <span class="chip now"><span class="dot"></span>2 slots open</span>
+        <span class="chip soon"><span class="dot"></span>Reply ≤ 24h</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="#contact">Start a project</a>
+        <a class="btn ghost" href="#work">See work</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="track" id="mq"></div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="sec-head">
+    <span class="num">01 / Services</span>
+    <h2>Three things,<br/>done <span class="peach">slowly</span>.</h2>
+    <span class="right">Hover a card. It will lift its head.</span>
+  </div>
+  <div class="pillows">
+    <article class="pillow a">
+      <div class="num"><span>A — Websites</span><span>04 wks +</span></div>
+      <h3>Websites that<br/>feel <span class="peach">handmade</span>.</h3>
+      <p>Bespoke marketing sites, product surfaces and editorial systems. Designed in the browser, written for humans.</p>
+      <ul>
+        <li><span>Discovery</span><b>1 wk</b></li>
+        <li><span>Design + build</span><b>4–6 wks</b></li>
+        <li><span>From</span><b>$24k</b></li>
+      </ul>
+      <div class="arrow">↗</div>
+      <div class="shape"></div>
+    </article>
+    <article class="pillow b">
+      <div class="num"><span>B — AI Agents</span><span>06 wks +</span></div>
+      <h3>Agents that earn<br/>their <span class="peach">seat</span>.</h3>
+      <p>Custom agents for support, research, sales ops and internal tooling. We design the role, the guardrails, and the seams with your team.</p>
+      <ul>
+        <li><span>Discovery</span><b>2 wks</b></li>
+        <li><span>Eval &amp; ship</span><b>4 wks</b></li>
+        <li><span>From</span><b>$6k / mo</b></li>
+      </ul>
+      <div class="arrow">↗</div>
+      <div class="shape"></div>
+    </article>
+    <article class="pillow c">
+      <div class="num"><span>C — Automation</span><span>04 wks +</span></div>
+      <h3>Plumbing that<br/>runs <span class="peach">quietly</span>.</h3>
+      <p>Wire your tools so the boring work runs itself. CRM, billing, content, operations. Docs your team will actually read.</p>
+      <ul>
+        <li><span>Audit</span><b>1 wk</b></li>
+        <li><span>Build</span><b>3–8 wks</b></li>
+        <li><span>From</span><b>$12k</b></li>
+      </ul>
+      <div class="arrow">↗</div>
+      <div class="shape"></div>
+    </article>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work" style="background:var(--paper-2)">
+  <div class="sec-head">
+    <span class="num">02 / Selected work</span>
+    <h2>Recent <span class="peach">things</span><br/>we made.</h2>
+    <span class="right">Six of forty-one. Long-form case studies on request.</span>
+  </div>
+  <div class="work-grid">
+    <article class="w-card feature a">
+      <div class="ph"><div class="orb-mini"></div><span class="lbl">Fintech · 2026 · Featured</span></div>
+      <div class="meta"><h3>Hessen Ledger</h3><span class="yr">11 wks · 2026</span></div>
+      <p class="descr">A new public site and an internal copilot that drafts compliance memos against a 14,000-page corpus. We rebuilt the brand, the design system and the back-of-house in one engagement.</p>
+      <div class="tags"><span class="tag">Web</span><span class="tag">AI Agent</span><span class="tag">Design system</span></div>
+    </article>
+    <article class="w-card b">
+      <div class="ph"><div class="orb-mini"></div><span class="lbl">Climate · 2025</span></div>
+      <div class="meta"><h3>Vesper Grids</h3><span class="yr">'25</span></div>
+      <p class="descr">Operator dashboard for a renewables team watching 312 sites — real-time triage with a polite Slack bot.</p>
+      <div class="tags"><span class="tag">Dashboard</span><span class="tag">Automation</span></div>
+    </article>
+    <article class="w-card c">
+      <div class="ph"><div class="orb-mini"></div><span class="lbl">DTC · 2025</span></div>
+      <div class="meta"><h3>Folio Paper</h3><span class="yr">'25</span></div>
+      <p class="descr">Editorial commerce: long-form product pages, a recipe-style gift finder, weekly content engine.</p>
+      <div class="tags"><span class="tag">Headless</span><span class="tag">Editorial</span></div>
+    </article>
+    <article class="w-card d">
+      <div class="ph"><div class="orb-mini"></div><span class="lbl">Health · 2024</span></div>
+      <div class="meta"><h3>Quill Health</h3><span class="yr">'24</span></div>
+      <p class="descr">A compliance-aware agent that drafts clinical notes from voice — auditable, override-friendly.</p>
+      <div class="tags"><span class="tag">Agent</span><span class="tag">Healthcare</span></div>
+    </article>
+    <article class="w-card e">
+      <div class="ph"><div class="orb-mini"></div><span class="lbl">Saas · 2024</span></div>
+      <div class="meta"><h3>Tessera Labs</h3><span class="yr">'24</span></div>
+      <p class="descr">Brand and site rebuild for a small infrastructure tool. Doubled signups in eight weeks.</p>
+      <div class="tags"><span class="tag">Brand</span><span class="tag">Web</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="sec-head">
+    <span class="num">03 / Process</span>
+    <h2>Four moves,<br/>in <span class="peach">order</span>.</h2>
+    <span class="right">Six to twelve weeks, end to end.</span>
+  </div>
+  <div class="timeline">
+    <div class="t-step">
+      <div class="circle">01</div>
+      <span class="day">Week 1</span>
+      <h4 style="margin-top:14px">Listen first.</h4>
+      <p>We meet your team, your tools and your blockers. You leave with a one-pager, not a deck.</p>
+    </div>
+    <div class="t-step">
+      <div class="circle">02</div>
+      <span class="day">Wk 2–3</span>
+      <h4 style="margin-top:14px">Pick a route.</h4>
+      <p>Two visual directions, then commit. We cut early so we can build long.</p>
+    </div>
+    <div class="t-step">
+      <div class="circle">03</div>
+      <span class="day">Wk 3–7</span>
+      <h4 style="margin-top:14px">Build out loud.</h4>
+      <p>Design and code move in the same file. You see a working URL by week four.</p>
+    </div>
+    <div class="t-step">
+      <div class="circle">04</div>
+      <span class="day">Wk 7+</span>
+      <h4 style="margin-top:14px">Tend the thing.</h4>
+      <p>30-day care window after launch. Optional retainers for the long haul.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VOICES (clients + quotes) -->
+<section id="voices" style="background:var(--paper-2)">
+  <div class="sec-head">
+    <span class="num">04 / Voices</span>
+    <h2>People we've<br/>built <span class="peach">with</span>.</h2>
+    <span class="right">A short list. Twelve of one hundred and four.</span>
+  </div>
+  <div class="clients-row">
+    <div class="cpill"><span>Hessen &amp; Co.</span><small>Fintech</small></div>
+    <div class="cpill"><span>Vesper Grids</span><small>Climate</small></div>
+    <div class="cpill"><span>Folio Paper</span><small>DTC</small></div>
+    <div class="cpill"><span>Quill Health</span><small>Health</small></div>
+    <div class="cpill"><span>Tessera Labs</span><small>Saas</small></div>
+    <div class="cpill"><span>Marigold Bank</span><small>Fintech</small></div>
+    <div class="cpill"><span>Plum Editions</span><small>Publishing</small></div>
+    <div class="cpill"><span>Workshop 22</span><small>Industrial</small></div>
+    <div class="cpill"><span>Bramble &amp; Co.</span><small>Hospitality</small></div>
+    <div class="cpill"><span>Lumen Optics</span><small>Hardware</small></div>
+    <div class="cpill"><span>Coriander Co.</span><small>Food</small></div>
+    <div class="cpill"><span>+ 92 more</span><small>Full list →</small></div>
+  </div>
+  <div class="quotes">
+    <div class="qp">
+      <div class="mark">“</div>
+      <p>They wrote less software than we expected and shipped twice as much. The agent has been quietly useful since week six.</p>
+      <div class="who"><div class="av"></div>Maya R. · COO, Hessen &amp; Co.</div>
+    </div>
+    <div class="qp">
+      <div class="mark">“</div>
+      <p>The site reads like a magazine and converts like a sales page. We rarely get to say both in one sentence.</p>
+      <div class="who"><div class="av"></div>Jonas P. · Founder, Folio Paper</div>
+    </div>
+    <div class="qp">
+      <div class="mark">“</div>
+      <p>Calm, opinionated, very small. Aumatix is the only studio we'd hire twice without thinking about it.</p>
+      <div class="who"><div class="av"></div>Aisha K. · Head of Ops, Vesper</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <h2>let's<br/>make s<span class="o"></span>mething.</h2>
+  <div class="row">
+    <a class="big-btn" href="mailto:studio@aumatix.com">
+      studio@aumatix.com
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M14 6l6 6-6 6"/></svg>
+    </a>
+    <a class="ghost" href="#">or book a call →</a>
+  </div>
+  <div class="info">
+    <div>
+      <b>Studio</b>
+      Aumatix Solutions Ltd.<br/>
+      Workshop 4 · Khayaban-e-Shahbaz<br/>
+      Karachi · Pakistan
+    </div>
+    <div>
+      <b>Channels</b>
+      <a href="#">@aumatix</a><br/>
+      <a href="#">linkedin / aumatix</a><br/>
+      <a href="#">notes.aumatix.com</a>
+    </div>
+    <div>
+      <b>Currently booking</b>
+      July → September 2026<br/>
+      Two slots · one with retainer<br/>
+      Reply within 24h
+    </div>
+  </div>
+  <div class="orb-big"></div>
+</section>
+
+<footer>
+  <span>© Aumatix 2026 · Karachi</span>
+  <span>Designed in cream, ink, and peach.</span>
+  <span>v1.4 · Built in the browser</span>
+</footer>
+
+<script>
+// Marquee
+(function(){
+  const items = ['Built with care', 'Web', 'AI agents', 'Automation', 'Karachi'];
+  const html = items.map(t => `<span>${t}<span class="o"></span></span>`).join('');
+  document.getElementById('mq').innerHTML = html + html + html;
+})();
+
+// Soft parallax on orbs in hero
+(function(){
+  const orbs = document.querySelectorAll('.hero .orb');
+  window.addEventListener('mousemove', (e)=>{
+    const x = (e.clientX/innerWidth - 0.5);
+    const y = (e.clientY/innerHeight - 0.5);
+    orbs.forEach((o,i)=>{
+      const k = (i+1)*14;
+      o.style.translate = `${x*k}px ${y*k}px`;
+    });
+  });
+})();
+
+// Scroll-triggered lift on pillows / cards
+(function(){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        en.target.style.opacity = 1;
+        en.target.style.transform = 'translateY(0)';
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold: 0.12});
+  document.querySelectorAll('.pillow, .w-card, .t-step, .qp').forEach(el=>{
+    el.style.opacity = 0;
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1)';
+    io.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

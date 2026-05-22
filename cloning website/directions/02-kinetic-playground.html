@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aumatix — Kinetic Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe9d8;
+    --paper-2:#e6dfca;
+    --ink:#0e0d0a;
+    --ink-soft:#3a3528;
+    --lime:#c8ff2a;       /* electric chartreuse */
+    --lime-deep:#9bd116;
+    --berry:#ff3d6e;      /* secondary pop */
+    --rule:#0e0d0a18;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+  body{cursor:none}
+  a{color:inherit}
+  .mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:.02em}
+
+  /* CUSTOM CURSOR */
+  .cursor{
+    position:fixed;width:14px;height:14px;border-radius:50%;background:var(--ink);
+    pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+    mix-blend-mode:difference;transition:width .25s, height .25s, background .25s;
+  }
+  .cursor.big{width:80px;height:80px;background:var(--lime);mix-blend-mode:normal}
+  .cursor::after{
+    content:attr(data-label);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink);
+    opacity:0;transition:opacity .2s;
+  }
+  .cursor.big::after{opacity:1}
+
+  /* NAV */
+  .nav{
+    position:fixed;top:18px;left:18px;right:18px;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;
+    mix-blend-mode:difference;color:var(--paper);
+  }
+  .nav .logo{font-family:"Space Grotesk";font-weight:700;font-size:20px;letter-spacing:-0.04em;text-transform:none}
+  .nav .logo span{color:var(--lime)}
+  .nav .links{display:flex;gap:18px}
+  .nav .links a{text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid #efe9d840}
+  .nav .links a:hover{background:var(--lime);color:var(--ink);border-color:var(--lime);mix-blend-mode:normal}
+  .nav .clock{display:flex;gap:14px;align-items:center}
+  .nav .clock .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.2}}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;position:relative;padding:120px 32px 60px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .hero .eyebrow{
+    font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.18em;
+    display:flex;gap:14px;align-items:center;color:var(--ink-soft);margin-bottom:32px;
+  }
+  .hero .eyebrow .pill{background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:999px;letter-spacing:.12em}
+  .hero h1{
+    font-family:"Space Grotesk";font-weight:700;
+    font-size:clamp(72px,15vw,260px);line-height:.84;letter-spacing:-0.055em;margin:0;
+  }
+  .hero h1 .word{display:inline-block;transition: transform .4s cubic-bezier(.2,.8,.2,1), color .3s}
+  .hero h1 .word:hover{transform:rotate(-3deg) scale(1.04);color:var(--lime-deep)}
+  .hero h1 .outline{-webkit-text-stroke:2px var(--ink);color:transparent}
+  .hero h1 .lime{color:var(--lime-deep);font-style:italic}
+  .hero h1 .star{display:inline-block;color:var(--lime-deep);transform-origin:center;animation:spin 7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .hero .lower{
+    margin-top:48px;display:grid;grid-template-columns:1.3fr .7fr .8fr;gap:36px;align-items:end;
+  }
+  .hero .lede{font-size:20px;line-height:1.45;max-width:34ch;margin:0;color:var(--ink-soft)}
+  .hero .lede b{color:var(--ink);font-weight:500}
+  .hero .stat{font-family:"Space Grotesk";font-weight:700}
+  .hero .stat b{font-size:64px;line-height:.9;letter-spacing:-0.04em;display:block}
+  .hero .stat span{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);font-weight:400}
+  .hero .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .hero .btn{
+    display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:14px 22px;border-radius:999px;
+    font-family:"Space Grotesk";font-weight:500;font-size:16px;background:transparent;text-decoration:none;color:var(--ink);
+    transition: background .25s, color .25s, transform .25s;
+  }
+  .hero .btn.primary{background:var(--lime);border-color:var(--lime)}
+  .hero .btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px)}
+  .hero .btn.primary:hover{background:var(--ink);color:var(--lime)}
+
+  /* draggable blob */
+  .blob{
+    position:absolute;width:240px;height:240px;background:var(--lime);border-radius:50%;
+    filter: blur(0px);
+    cursor:grab;touch-action:none;
+    box-shadow:0 12px 0 #0e0d0a, 0 14px 0 #0e0d0a;
+    user-select:none;
+    z-index:2;
+  }
+  .blob.b2{background:var(--berry);width:120px;height:120px}
+  .blob:active{cursor:grabbing;transform:scale(1.04)}
+  .blob .label{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;
+    pointer-events:none;
+  }
+
+  /* MARQUEE */
+  .marquee{
+    border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+    background:var(--lime);overflow:hidden;position:relative;padding:24px 0;
+  }
+  .marquee .track{display:flex;gap:60px;white-space:nowrap;animation:mq 26s linear infinite;font-family:"Space Grotesk";font-weight:700;font-size:84px;letter-spacing:-0.04em;line-height:1}
+  .marquee .track span{display:inline-flex;align-items:center;gap:60px}
+  .marquee .track .star{font-size:54px;color:var(--ink)}
+  .marquee .track .out{-webkit-text-stroke:2px var(--ink);color:transparent}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* SECTION */
+  section{padding:120px 32px 80px;position:relative}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px;padding-bottom:18px;border-bottom:1.5px solid var(--ink)}
+  .sec-head .left{display:flex;flex-direction:column;gap:10px}
+  .sec-head .left .kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--ink-soft);display:flex;align-items:center;gap:10px}
+  .sec-head .left .kicker .dot{width:8px;height:8px;background:var(--lime-deep);border-radius:50%}
+  .sec-head h2{font-family:"Space Grotesk";font-weight:700;font-size:clamp(48px,8vw,128px);line-height:.88;letter-spacing:-0.05em;margin:0}
+  .sec-head h2 .out{-webkit-text-stroke:2px var(--ink);color:transparent}
+  .sec-head .right{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);text-align:right;max-width:280px}
+
+  /* SERVICES — tile board */
+  .tiles{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:160px;gap:14px}
+  .tile{
+    border:1.5px solid var(--ink);border-radius:24px;padding:22px;position:relative;overflow:hidden;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), background .35s, color .35s;
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:var(--paper);
+  }
+  .tile:hover{transform:translate(-4px,-6px);background:var(--ink);color:var(--paper)}
+  .tile:hover .num{color:var(--lime)}
+  .tile h3{font-family:"Space Grotesk";font-weight:700;font-size:34px;line-height:.95;letter-spacing:-0.035em;margin:0}
+  .tile p{font-size:14px;line-height:1.45;margin:0;max-width:32ch;opacity:.85}
+  .tile .num{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft)}
+  .tile.size-l{grid-column:span 4;grid-row:span 2;background:var(--lime)}
+  .tile.size-m{grid-column:span 2;grid-row:span 2;background:var(--ink);color:var(--paper)}
+  .tile.size-m .num{color:var(--lime)}
+  .tile.size-m:hover{background:var(--berry);color:var(--ink)}
+  .tile.size-w{grid-column:span 3}
+  .tile.size-h{grid-column:span 2;grid-row:span 2;background:var(--berry)}
+  .tile.size-s{grid-column:span 1}
+  .tile .arrow{
+    position:absolute;right:18px;bottom:18px;width:38px;height:38px;border-radius:50%;
+    border:1.5px solid currentColor;display:grid;place-items:center;
+    transition: transform .35s;
+  }
+  .tile:hover .arrow{transform:rotate(-45deg) scale(1.1)}
+  .tile.size-l h3{font-size:62px;letter-spacing:-0.045em}
+  .tile.size-h h3{font-size:42px}
+  .tile .deco{position:absolute;font-family:"Space Grotesk";font-weight:700;opacity:.16}
+
+  /* WORK GRID — sketchy gallery */
+  .work-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:start}
+  .work-item{
+    grid-column:span 6;position:relative;cursor:pointer;
+  }
+  .work-item:nth-child(3n){grid-column:span 4}
+  .work-item:nth-child(3n+1){grid-column:span 8}
+  .work-item:nth-child(5){grid-column:span 5}
+  .work-item:nth-child(6){grid-column:span 7}
+  .work-item .frame{
+    border:1.5px solid var(--ink);border-radius:18px;padding:14px;background:var(--paper);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+  }
+  .work-item:hover .frame{transform:translate(-4px,-6px) rotate(-1deg);box-shadow:8px 10px 0 var(--ink)}
+  .work-item .ph{
+    aspect-ratio:16/10;border-radius:10px;background:
+      repeating-linear-gradient(45deg, #0e0d0a 0 8px, transparent 8px 18px),
+      var(--paper-2);
+    position:relative;overflow:hidden;
+  }
+  .work-item:nth-child(2) .ph{background:repeating-linear-gradient(45deg,var(--berry) 0 10px,transparent 10px 22px),var(--lime)}
+  .work-item:nth-child(3) .ph{background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 14px),var(--paper-2)}
+  .work-item:nth-child(4) .ph{background:radial-gradient(circle at 30% 30%, var(--lime) 0 32%, transparent 33%),radial-gradient(circle at 70% 70%, var(--berry) 0 28%, transparent 29%),var(--paper-2)}
+  .work-item:nth-child(5) .ph{background:repeating-linear-gradient(0deg,var(--ink) 0 2px,transparent 2px 12px),var(--paper-2)}
+  .work-item:nth-child(6) .ph{background:linear-gradient(135deg,var(--lime),var(--berry))}
+  .work-item .ph .lbl{
+    position:absolute;left:14px;top:14px;background:var(--paper);border:1.5px solid var(--ink);
+    padding:6px 12px;border-radius:999px;font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+  }
+  .work-item .meta{display:flex;justify-content:space-between;align-items:end;margin-top:12px;padding:0 4px}
+  .work-item .meta h3{font-family:"Space Grotesk";font-weight:700;font-size:30px;line-height:1;letter-spacing:-0.035em;margin:0}
+  .work-item .meta .yr{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft)}
+  .work-item .tags{display:flex;gap:6px;margin-top:8px;padding:0 4px}
+  .work-item .tag{font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;border:1px solid var(--ink);padding:3px 8px;border-radius:999px}
+
+  /* PROCESS — playful slot machine */
+  .slots{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  }
+  .slot{
+    border:1.5px solid var(--ink);border-radius:22px;padding:22px;background:var(--paper);
+    min-height:280px;position:relative;overflow:hidden;
+    transition: background .3s;
+  }
+  .slot:hover{background:var(--lime)}
+  .slot .num{
+    font-family:"Space Grotesk";font-weight:700;font-size:140px;line-height:.85;letter-spacing:-0.06em;color:var(--ink);
+    -webkit-text-stroke:0;margin-bottom:4px;
+  }
+  .slot:nth-child(even) .num{-webkit-text-stroke:2px var(--ink);color:transparent}
+  .slot h4{font-family:"Space Grotesk";font-weight:700;font-size:24px;line-height:1.05;letter-spacing:-0.025em;margin:0 0 8px}
+  .slot p{font-size:14px;line-height:1.5;margin:0;color:var(--ink-soft)}
+  .slot .tag{position:absolute;right:18px;top:18px;font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.14em;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:999px}
+
+  /* CLIENTS — typographic list */
+  .clients-list{display:grid;grid-template-columns:1fr;gap:0;border-top:1.5px solid var(--ink)}
+  .crow{
+    display:grid;grid-template-columns:60px 1fr auto auto;gap:24px;align-items:center;
+    padding:18px 8px;border-bottom:1.5px solid var(--ink);
+    font-family:"Space Grotesk";font-weight:700;font-size:clamp(28px,5vw,64px);line-height:1;letter-spacing:-0.04em;
+    transition: padding-left .35s, color .35s, background .35s;
+    cursor:pointer;
+  }
+  .crow:hover{padding-left:32px;background:var(--lime)}
+  .crow .n{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.1em;color:var(--ink-soft);font-weight:400}
+  .crow .what{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);font-weight:400}
+  .crow .arrow{font-size:24px;transition:transform .35s}
+  .crow:hover .arrow{transform:translateX(8px)}
+
+  /* CONTACT */
+  .contact{padding:140px 32px 32px;background:var(--ink);color:var(--paper);position:relative;overflow:hidden}
+  .contact h2{
+    font-family:"Space Grotesk";font-weight:700;font-size:clamp(72px,13vw,220px);line-height:.84;letter-spacing:-0.055em;margin:0 0 32px;
+  }
+  .contact h2 .lime{color:var(--lime)}
+  .contact h2 .out{-webkit-text-stroke:2px var(--paper);color:transparent}
+  .contact .grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:32px;padding-top:32px;border-top:1px solid #efe9d822}
+  .contact .grid b{display:block;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#efe9d888;font-weight:400;margin-bottom:8px}
+  .contact a{color:var(--paper);text-decoration:none;font-family:"Space Grotesk";font-weight:500;font-size:18px}
+  .contact a:hover{color:var(--lime)}
+  .contact .big-btn{
+    margin:24px 0 0;display:inline-flex;align-items:center;gap:18px;
+    background:var(--lime);color:var(--ink);
+    padding:24px 36px;border-radius:999px;font-family:"Space Grotesk";font-weight:700;font-size:24px;letter-spacing:-0.02em;text-decoration:none;
+    transition:transform .3s;
+  }
+  .contact .big-btn:hover{transform:translateY(-4px) rotate(-2deg);color:var(--ink)}
+  .contact .big-btn svg{width:28px;height:28px}
+  .contact .blob-deco{
+    position:absolute;width:340px;height:340px;border-radius:50%;background:var(--lime);
+    right:-80px;bottom:-80px;mix-blend-mode:difference;animation:float 12s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,-20px) scale(1.08)}}
+
+  /* FOOTER */
+  footer{padding:24px 32px;background:var(--ink);color:#efe9d888;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;display:flex;justify-content:space-between;border-top:1px solid #efe9d822}
+
+  /* responsive */
+  @media (max-width:920px){
+    .hero{padding:100px 18px 40px;cursor:auto}
+    body{cursor:auto}
+    .cursor{display:none}
+    .hero .lower{grid-template-columns:1fr;gap:24px}
+    .tiles{grid-template-columns:repeat(2,1fr);grid-auto-rows:auto}
+    .tile.size-l,.tile.size-m,.tile.size-h,.tile.size-w,.tile.size-s{grid-column:span 2;grid-row:auto}
+    .work-grid{grid-template-columns:1fr}
+    .work-item,.work-item:nth-child(3n),.work-item:nth-child(3n+1),.work-item:nth-child(5),.work-item:nth-child(6){grid-column:span 1}
+    .slots{grid-template-columns:1fr 1fr}
+    section{padding:80px 18px 60px}
+    .contact{padding:80px 18px 24px}
+    .contact .grid{grid-template-columns:1fr}
+    .nav{position:fixed}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo">aumatix<span>.</span></div>
+  <div class="links">
+    <a href="#services">Services</a>
+    <a href="#work">Work</a>
+    <a href="#process">Process</a>
+    <a href="#contact">Talk</a>
+  </div>
+  <div class="clock"><span class="dot"></span><span id="time">— UTC</span><span>· KHI</span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow"><span class="pill">Studio · 2021</span> Web · AI agents · Automation</div>
+  <h1>
+    <span class="word">software</span><br/>
+    <span class="word outline">that</span> <span class="word">misbehaves</span><br/>
+    <span class="word lime">brilliantly.</span><span class="star"> ✺</span>
+  </h1>
+  <div class="lower">
+    <p class="lede">
+      <b>Aumatix</b> is a small, loud studio building web experiences,
+      AI agents, and automation systems for teams who want their software
+      to have a little personality. We design with our hands and ship
+      with the lights on.
+    </p>
+    <div class="stat">
+      <b>62</b>
+      <span>Projects shipped<br/>since 2021</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="#contact">Start a project ↗</a>
+      <a class="btn" href="#work">See the work</a>
+    </div>
+  </div>
+
+  <div class="blob" id="blob1" style="right:6vw;top:24vh">
+    <div class="label">drag me</div>
+  </div>
+  <div class="blob b2" id="blob2" style="left:38vw;top:62vh">
+    <div class="label">↻</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="track" id="mq"></div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="sec-head">
+    <div class="left">
+      <div class="kicker"><span class="dot"></span>What we do · 03 capabilities</div>
+      <h2>Three <span class="out">things</span><br/>we do well.</h2>
+    </div>
+    <div class="right">Each engagement is custom. Hover a tile to feel it lift.</div>
+  </div>
+  <div class="tiles">
+    <div class="tile size-l">
+      <div class="num">A — Websites</div>
+      <h3>Sites that<br/>act alive.</h3>
+      <p>Brand systems, marketing pages, headless commerce, editorial platforms. Hand-built in the browser, not exported from a deck.</p>
+      <div class="arrow">↗</div>
+    </div>
+    <div class="tile size-m">
+      <div class="num">B — Agents</div>
+      <h3>AI that<br/>does a&nbsp;job.</h3>
+      <div class="arrow">↗</div>
+    </div>
+    <div class="tile size-w">
+      <div class="num">C — Automation</div>
+      <h3>The boring work, run quietly.</h3>
+      <p>We connect your tools so the small stuff stops eating Wednesdays. Documented, owned by you.</p>
+      <div class="arrow">↗</div>
+    </div>
+    <div class="tile size-s">
+      <div class="num">+ Design audit</div>
+      <h3>1 wk</h3>
+      <div class="arrow">↗</div>
+    </div>
+    <div class="tile size-s">
+      <div class="num">+ Retainer</div>
+      <h3>Mo.</h3>
+      <div class="arrow">↗</div>
+    </div>
+    <div class="tile size-h">
+      <div class="num">D — Aumatix Labs</div>
+      <h3>Things we build for our own&nbsp;fun.</h3>
+      <p>Side experiments that sometimes become products. Sometimes become postcards.</p>
+      <div class="arrow">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work" style="background:var(--paper-2)">
+  <div class="sec-head">
+    <div class="left">
+      <div class="kicker"><span class="dot"></span>Selected work · 06 of 62</div>
+      <h2>The <span class="out">recent</span><br/>shelf.</h2>
+    </div>
+    <div class="right">Tilt-on-hover. Click any frame for the case study.</div>
+  </div>
+  <div class="work-grid">
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">Fintech · 2026</div></div></div>
+      <div class="meta"><h3>Hessen Ledger</h3><span class="yr">'26</span></div>
+      <div class="tags"><span class="tag">Web</span><span class="tag">AI Agent</span></div>
+    </div>
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">Climate · 2025</div></div></div>
+      <div class="meta"><h3>Vesper Grids</h3><span class="yr">'25</span></div>
+      <div class="tags"><span class="tag">Dashboard</span><span class="tag">Automation</span></div>
+    </div>
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">DTC · 2025</div></div></div>
+      <div class="meta"><h3>Folio</h3><span class="yr">'25</span></div>
+      <div class="tags"><span class="tag">Commerce</span></div>
+    </div>
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">Saas · 2024</div></div></div>
+      <div class="meta"><h3>Tessera</h3><span class="yr">'24</span></div>
+      <div class="tags"><span class="tag">Web</span><span class="tag">Brand</span></div>
+    </div>
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">Editorial · 2024</div></div></div>
+      <div class="meta"><h3>Plum Editions</h3><span class="yr">'24</span></div>
+      <div class="tags"><span class="tag">Headless</span></div>
+    </div>
+    <div class="work-item">
+      <div class="frame"><div class="ph"><div class="lbl">Health · 2023</div></div></div>
+      <div class="meta"><h3>Quill Health</h3><span class="yr">'23</span></div>
+      <div class="tags"><span class="tag">Agent</span><span class="tag">Compliance</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="sec-head">
+    <div class="left">
+      <div class="kicker"><span class="dot"></span>How we work · 04 acts</div>
+      <h2>Four <span class="out">acts.</span><br/>One small studio.</h2>
+    </div>
+    <div class="right">No mood boards. No 60-slide kickoffs. Just work, on a calendar.</div>
+  </div>
+  <div class="slots">
+    <div class="slot">
+      <div class="num">01</div>
+      <span class="tag">Wk 1</span>
+      <h4>Listen first.</h4>
+      <p>We meet your team, your tools and your blockers. You leave with a one-pager, not a deck.</p>
+    </div>
+    <div class="slot">
+      <div class="num">02</div>
+      <span class="tag">Wk 2–3</span>
+      <h4>Two routes.</h4>
+      <p>Direction in two visual flavours. Commit to one in week three. Save the other for a postcard.</p>
+    </div>
+    <div class="slot">
+      <div class="num">03</div>
+      <span class="tag">Wk 3–7</span>
+      <h4>Build out loud.</h4>
+      <p>Design and code run together. You see a working URL by week four, not a Figma file by week ten.</p>
+    </div>
+    <div class="slot">
+      <div class="num">04</div>
+      <span class="tag">Wk 7+</span>
+      <h4>Tend the thing.</h4>
+      <p>Launch, then a 30-day care window. Optional retainers for the long haul. We don’t ghost.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section style="background:var(--paper-2)">
+  <div class="sec-head">
+    <div class="left">
+      <div class="kicker"><span class="dot"></span>On the list · 12 of 104</div>
+      <h2>Good <span class="out">people</span><br/>we’ve built with.</h2>
+    </div>
+    <div class="right">Hover the row, it leans in.</div>
+  </div>
+  <div class="clients-list">
+    <div class="crow"><span class="n">01</span><span>Hessen &amp; Co.</span><span class="what">Fintech · ledger</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">02</span><span>Vesper Grids</span><span class="what">Climate · ops</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">03</span><span>Folio Paper</span><span class="what">DTC · commerce</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">04</span><span>Quill Health</span><span class="what">Health · agent</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">05</span><span>Tessera Labs</span><span class="what">Saas · brand &amp; site</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">06</span><span>Marigold Bank</span><span class="what">Fintech · onboarding</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">07</span><span>Plum Editions</span><span class="what">Publishing · headless</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">08</span><span>Workshop 22</span><span class="what">Industrial · web</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">09</span><span>Bramble &amp; Co.</span><span class="what">Hospitality · brand</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">10</span><span>Northstar Ed</span><span class="what">Edtech · platform</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">11</span><span>Lumen Optics</span><span class="what">Hardware · site</span><span class="arrow">→</span></div>
+    <div class="crow"><span class="n">12</span><span>+ 92 more</span><span class="what">Full client list</span><span class="arrow">→</span></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <h2>got a<br/><span class="lime">weird</span> idea?<br/><span class="out">bring it.</span></h2>
+  <a class="big-btn" href="mailto:studio@aumatix.com">
+    studio@aumatix.com
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 14h17M16 7l7 7-7 7"/></svg>
+  </a>
+  <div class="grid">
+    <div>
+      <b>Studio</b>
+      Workshop 4 · Khayaban-e-Shahbaz<br/>
+      Karachi · Pakistan
+    </div>
+    <div>
+      <b>Channels</b>
+      <a href="#">@aumatix</a><br/>
+      <a href="#">linkedin / aumatix</a><br/>
+      <a href="#">notes.aumatix.com</a>
+    </div>
+    <div>
+      <b>Booking</b>
+      Jul → Sep 2026 · 2 slots<br/>
+      Reply ≤ 24h
+    </div>
+  </div>
+  <div class="blob-deco"></div>
+</section>
+
+<footer>
+  <span>© Aumatix 2026 · Karachi</span>
+  <span>Built in the browser · v1.4</span>
+</footer>
+
+<script>
+// Marquee content
+(function(){
+  const tag = (t)=>`<span>${t}</span>`;
+  const items = ['Open studio', '✺', 'Web', '/', 'AI', '/', 'Automation', '✺', 'Booking Jul → Sep 2026', '✺', 'Karachi → Everywhere'];
+  const html = items.map(t => t==='✺' ? `<span class="star">✺</span>` : tag(t)).join('');
+  document.getElementById('mq').innerHTML = html + html + html;
+})();
+
+// Live clock
+(function(){
+  const el = document.getElementById('time');
+  function update(){
+    const d = new Date();
+    el.textContent = d.toUTCString().split(' ')[4].slice(0,5) + ' UTC';
+  }
+  update(); setInterval(update, 1000*30);
+})();
+
+// Custom cursor with magnetic hover behaviour
+(function(){
+  const cur = document.getElementById('cursor');
+  let x = innerWidth/2, y = innerHeight/2, tx=x, ty=y;
+  window.addEventListener('mousemove', e=>{ tx = e.clientX; ty = e.clientY; });
+  function raf(){
+    x += (tx-x)*0.18; y += (ty-y)*0.18;
+    cur.style.left = x+'px'; cur.style.top = y+'px';
+    requestAnimationFrame(raf);
+  }
+  raf();
+
+  const magnet = 'a, .btn, .tile, .slot, .crow, .work-item, .big-btn, .blob';
+  document.querySelectorAll(magnet).forEach(el=>{
+    el.addEventListener('mouseenter', ()=>{
+      cur.classList.add('big');
+      const label = el.dataset.cursor || (el.classList.contains('blob') ? 'drag' : (el.tagName==='A' || el.classList.contains('btn') ? 'click' : 'open'));
+      cur.dataset.label = label;
+    });
+    el.addEventListener('mouseleave', ()=>{
+      cur.classList.remove('big');
+      cur.dataset.label = '';
+    });
+  });
+})();
+
+// Draggable blobs
+(function(){
+  document.querySelectorAll('.blob').forEach(blob=>{
+    let dragging=false, ox=0, oy=0;
+    blob.addEventListener('pointerdown', e=>{
+      dragging=true;
+      blob.setPointerCapture(e.pointerId);
+      const r = blob.getBoundingClientRect();
+      ox = e.clientX - r.left;
+      oy = e.clientY - r.top;
+      blob.style.transition='none';
+    });
+    blob.addEventListener('pointermove', e=>{
+      if(!dragging) return;
+      blob.style.left = (e.clientX - ox) + 'px';
+      blob.style.top  = (e.clientY - oy) + 'px';
+      blob.style.right='auto'; blob.style.bottom='auto';
+    });
+    blob.addEventListener('pointerup', ()=>{ dragging=false; blob.style.transition=''; });
+  });
+})();
+
+// Words in hero wiggle subtly on scroll
+(function(){
+  const words = document.querySelectorAll('.hero h1 .word');
+  window.addEventListener('scroll', ()=>{
+    const s = window.scrollY;
+    words.forEach((w,i)=>{
+      w.style.transform = `translateY(${Math.sin((s+i*80)/120)*4}px)`;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

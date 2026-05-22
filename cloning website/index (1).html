@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aumatix — Three Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3ecde;
+    --paper-2:#ece3cf;
+    --ink:#15130f;
+    --ink-soft:#3a342a;
+    --rule:#15131018;
+    --vermillion:#d83a16;
+    --chartreuse:#c8ff2a;
+    --peach:#ec6a3a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Sora",system-ui,sans-serif;overflow-x:hidden}
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.3;
+    background-image: radial-gradient(rgba(21,19,16,.05) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  a{color:inherit}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.02em}
+
+  /* TOP STRIP */
+  .strip{
+    display:flex;justify-content:space-between;align-items:center;padding:18px 32px;
+    border-bottom:1px solid var(--rule);font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);
+  }
+  .strip b{color:var(--ink);font-weight:500}
+  .strip .logo{font-family:"Sora";font-weight:700;font-size:18px;letter-spacing:-0.04em;text-transform:none}
+
+  /* HERO */
+  .hero{padding:80px 32px 60px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:end;border-bottom:1px solid var(--rule)}
+  .hero .kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:14px;align-items:center;margin-bottom:24px}
+  .hero .kicker .pill{background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:999px;letter-spacing:.1em}
+  .hero h1{font-family:"Sora";font-weight:700;font-size:clamp(56px,8.4vw,148px);line-height:.88;letter-spacing:-0.05em;margin:0;text-wrap:balance}
+  .hero h1 .it{font-family:"Instrument Serif";font-weight:400;font-style:italic;color:var(--peach);letter-spacing:-0.02em}
+  .hero h1 .num{font-family:"Instrument Serif";font-style:italic;color:var(--peach)}
+  .hero .lede{font-size:18px;line-height:1.5;color:var(--ink-soft);max-width:46ch;margin:0 0 18px}
+  .hero .lede b{color:var(--ink);font-weight:500}
+  .hero .meta{
+    display:flex;flex-direction:column;gap:6px;font-family:"JetBrains Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);
+    border-top:1px solid var(--rule);padding-top:14px;
+  }
+  .hero .meta div{display:flex;justify-content:space-between;gap:18px}
+  .hero .meta b{color:var(--ink);font-weight:500}
+
+  /* DIRECTIONS GRID */
+  .dirs{display:grid;grid-template-columns:1fr;gap:0}
+  .dir{
+    display:grid;grid-template-columns:60px 1.1fr 1.4fr;gap:0;
+    border-bottom:1px solid var(--rule);
+    transition: background .4s;
+    text-decoration:none;color:inherit;
+  }
+  .dir:hover{background:var(--paper-2)}
+  .dir .idx{
+    padding:32px 18px;border-right:1px solid var(--rule);
+    font-family:"JetBrains Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);
+  }
+  .dir .left{padding:36px 28px 32px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:14px}
+  .dir .name{font-family:"Sora";font-weight:700;font-size:clamp(40px,5.2vw,80px);line-height:.92;letter-spacing:-0.04em;margin:0}
+  .dir .name .it{font-family:"Instrument Serif";font-weight:400;font-style:italic;letter-spacing:-0.02em}
+  .dir .tag{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);display:flex;align-items:center;gap:10px}
+  .dir .tag .dot{width:10px;height:10px;border-radius:50%}
+  .dir.d1 .tag .dot{background:var(--vermillion)}
+  .dir.d2 .tag .dot{background:var(--chartreuse);border:1px solid var(--ink)}
+  .dir.d3 .tag .dot{background:linear-gradient(135deg,#ffd1aa,var(--peach))}
+  .dir .descr{font-size:15.5px;line-height:1.55;color:var(--ink-soft);margin:6px 0 0;max-width:46ch}
+  .dir .descr b{color:var(--ink);font-weight:500}
+  .dir .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:18px}
+  .dir .chip{font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;border:1px solid var(--ink);padding:4px 10px;border-radius:999px;color:var(--ink)}
+  .dir .open{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:"Sora";font-weight:500;font-size:16px;margin-top:14px;color:var(--ink);align-self:flex-start;border-bottom:1.5px solid var(--ink);padding:4px 0;transition: gap .25s, border-color .25s}
+  .dir .open:hover{gap:18px;border-color:var(--peach);color:var(--peach)}
+
+  /* preview */
+  .dir .preview{padding:26px;display:flex;align-items:stretch;justify-content:stretch;position:relative;overflow:hidden}
+  .preview-card{
+    width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--rule);position:relative;
+    aspect-ratio: 16/9;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+  }
+  .dir:hover .preview-card{transform: translateY(-6px) rotate(-1deg);box-shadow:6px 10px 0 var(--ink)}
+
+  /* preview 01 — editorial */
+  .pv-01{background:#f3ecde;color:#15130f;display:flex;flex-direction:column;font-family:"Sora",sans-serif}
+  .pv-01 .top{padding:6px 14px;border-bottom:1.2px solid #15130f;display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:7px;text-transform:uppercase;letter-spacing:.16em;color:#3a342a}
+  .pv-01 .wm{padding:8px 14px;text-align:center;font-family:"Sora";font-weight:800;font-size:22px;letter-spacing:-0.04em;border-bottom:1.2px solid #15130f}
+  .pv-01 .ticker{background:#15130f;color:#f3ecde;padding:3px 14px;font-family:"JetBrains Mono",monospace;font-size:6px;text-transform:uppercase;letter-spacing:.16em;border-bottom:1.2px solid #15130f}
+  .pv-01 .body{padding:14px 14px 8px;display:grid;grid-template-columns:1.1fr .9fr;gap:14px;flex:1}
+  .pv-01 .head{font-family:"Sora";font-weight:800;font-size:30px;line-height:.86;letter-spacing:-0.05em}
+  .pv-01 .head .ser{font-family:"Instrument Serif";font-style:italic;font-weight:400;color:#d83a16}
+  .pv-01 .head .blk{background:#15130f;color:#f3ecde;padding:0 .1em;display:inline-block;transform:rotate(-2deg)}
+  .pv-01 .ph{background:repeating-linear-gradient(135deg,transparent 0 4px,#15130f 4px 5px);border:1.2px solid #15130f;aspect-ratio:4/3;position:relative}
+  .pv-01 .ph::after{content:"";position:absolute;inset:0;background:#d83a16;mix-blend-mode:multiply;opacity:.5}
+  .pv-01 .stamp{position:absolute;width:48px;height:48px;border-radius:50%;border:1.2px solid #d83a16;right:6px;top:-6px;background:#f3ecde;font-family:"JetBrains Mono",monospace;font-size:5px;text-align:center;color:#d83a16;display:grid;place-items:center;text-transform:uppercase;letter-spacing:.1em;transform:rotate(-8deg);line-height:1.1}
+
+  /* preview 02 — kinetic */
+  .pv-02{background:#efe9d8;color:#0e0d0a;font-family:"Space Grotesk",sans-serif;display:flex;flex-direction:column;position:relative}
+  .pv-02 .nv{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:7px;text-transform:uppercase;letter-spacing:.14em;color:#0e0d0a}
+  .pv-02 .nv .lg{font-family:"Sora";font-weight:700;font-size:14px;letter-spacing:-0.04em;text-transform:none}
+  .pv-02 .nv .lg span{color:#9bd116}
+  .pv-02 .nv .lnks{display:flex;gap:6px}
+  .pv-02 .nv .lnks a{padding:3px 7px;border:1px solid #0e0d0a55;border-radius:999px}
+  .pv-02 .big{padding:14px 16px;font-family:"Sora";font-weight:700;font-size:42px;line-height:.86;letter-spacing:-0.05em}
+  .pv-02 .big .out{-webkit-text-stroke:1.2px #0e0d0a;color:transparent}
+  .pv-02 .big .gr{color:#9bd116;font-style:italic}
+  .pv-02 .marq{margin-top:auto;background:#c8ff2a;border-top:1.2px solid #0e0d0a;border-bottom:1.2px solid #0e0d0a;padding:6px 0;overflow:hidden;font-family:"Sora";font-weight:700;font-size:18px;letter-spacing:-0.03em;white-space:nowrap;color:#0e0d0a}
+  .pv-02 .blob{position:absolute;width:60px;height:60px;border-radius:50%;background:#c8ff2a;right:14px;top:32px;box-shadow:0 4px 0 #0e0d0a;font-family:"JetBrains Mono",monospace;font-size:6px;text-align:center;display:grid;place-items:center;text-transform:uppercase;letter-spacing:.1em}
+  .pv-02 .blob2{width:30px;height:30px;background:#ff3d6e;right:50px;top:80px;box-shadow:0 3px 0 #0e0d0a}
+
+  /* preview 03 — soft */
+  .pv-03{background:#f5ecdc;color:#231a14;font-family:"Sora";display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .pv-03 .nav-pill{
+    position:absolute;left:50%;top:8px;transform:translateX(-50%);
+    background:#f5ecdcdd;border:1px solid #231a1420;border-radius:999px;padding:3px 4px 3px 10px;display:flex;align-items:center;gap:5px;
+    font-family:"JetBrains Mono",monospace;font-size:6px;text-transform:uppercase;letter-spacing:.1em;z-index:3;
+  }
+  .pv-03 .nav-pill .lg{font-family:"Sora";font-weight:700;font-size:10px;letter-spacing:-0.04em;text-transform:none;display:flex;align-items:center;gap:4px}
+  .pv-03 .nav-pill .lg .o{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#ffd1aa,#ec6a3a)}
+  .pv-03 .nav-pill .cta{background:#231a14;color:#f5ecdc;padding:4px 8px;border-radius:999px}
+  .pv-03 .big{padding:40px 18px 18px;font-family:"Sora";font-weight:700;font-size:34px;line-height:.92;letter-spacing:-0.045em;position:relative;z-index:2}
+  .pv-03 .big .o{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd1aa,#ec6a3a 50%,#b34a1c 95%);vertical-align:-.06em;margin:0 .03em;box-shadow:inset -3px -4px 8px #b34a1c44}
+  .pv-03 .big .pe{background:linear-gradient(110deg,#ec6a3a,#ff9d6c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pv-03 .orb-a{position:absolute;width:130px;height:130px;border-radius:50%;right:-30px;top:18px;background:radial-gradient(circle at 30% 30%,#ffd1aa,#ff9d6c 45%,#ec6a3a 90%);box-shadow:inset -10px -14px 30px #b34a1c33;z-index:1}
+  .pv-03 .orb-b{position:absolute;width:60px;height:60px;border-radius:50%;left:60%;bottom:18%;background:radial-gradient(circle at 30% 30%,#d4ebff,#a8c8e8 55%,#6798c4 95%);box-shadow:inset -5px -6px 14px #4775a166;z-index:1}
+  .pv-03 .orb-c{position:absolute;width:40px;height:40px;border-radius:50%;left:14px;bottom:14px;background:radial-gradient(circle at 30% 30%,#e8efcf,#b8c79a 55%,#8aa07a 95%);box-shadow:inset -4px -5px 10px #6c8160aa;z-index:1}
+  .pv-03 .chip{position:absolute;left:18px;bottom:18px;background:#ec6a3a;color:#fff;font-family:"JetBrains Mono",monospace;font-size:6px;text-transform:uppercase;letter-spacing:.12em;padding:3px 7px;border-radius:999px;z-index:2}
+
+  /* FOOTER */
+  footer{padding:32px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft)}
+  footer b{color:var(--ink);font-weight:500}
+
+  /* responsive */
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;padding:60px 18px 40px}
+    .dir{grid-template-columns:1fr}
+    .dir .idx{border-right:none;border-bottom:1px solid var(--rule);padding:14px 18px}
+    .dir .left{border-right:none;border-bottom:1px solid var(--rule);padding:24px 18px}
+    .dir .preview{padding:18px}
+    .strip{padding:12px 18px;flex-wrap:wrap;gap:8px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <span class="logo">Aumatix</span>
+  <span><b>Three visual directions</b> · for review</span>
+  <span>Filed 22 May 2026 · v1</span>
+</div>
+
+<section class="hero">
+  <div>
+    <div class="kicker"><span class="pill">For: Aumatix Solutions</span> Round 01 · Direction routes</div>
+    <h1>Three <span class="it">routes</span> for the<br/>new agency site.</h1>
+  </div>
+  <div>
+    <p class="lede">
+      You said you wanted <b>playful &amp; experimental</b>, <b>cream paper</b>, <b>big bold geometric type</b> and <b>lots of micro-interactions</b>. So here are three honestly different takes on that brief — each one is a complete, browsable home page. Click in, scroll, hover, drag.
+    </p>
+    <div class="meta">
+      <div><span>Studio</span><b>Aumatix Solutions · Karachi</b></div>
+      <div><span>Brief reference</span><b>R-024 · Spring '26</b></div>
+      <div><span>Routes presented</span><b>3 of 3</b></div>
+      <div><span>Recommend</span><b>Route 03 — Soft Geometry</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="dirs">
+
+  <!-- DIR 01 -->
+  <a class="dir d1" href="directions/01-editorial-lab.html">
+    <div class="idx">01 /<br/>03</div>
+    <div class="left">
+      <div class="tag"><span class="dot"></span>Trade paper · Editorial Lab</div>
+      <h2 class="name">Editorial <span class="it">Lab.</span></h2>
+      <p class="descr">A weekly trade-paper for a software studio. <b>Oversized headlines</b>, hairline rules, dated stamps, marquee tickers, marginalia. Confident, opinionated, very readable. Best if you want Aumatix to feel like an institution with a voice.</p>
+      <div class="chips">
+        <span class="chip">Cream + ink + vermillion</span>
+        <span class="chip">Bricolage Grotesque · Instrument Serif</span>
+        <span class="chip">Ticker · stamps · marginalia</span>
+      </div>
+      <span class="open">Open the route ↗</span>
+    </div>
+    <div class="preview">
+      <div class="preview-card pv-01">
+        <div class="top"><span>Vol. 07 · No. 24</span><span>Filed 22 May '26</span></div>
+        <div class="wm">Aumatix</div>
+        <div class="ticker">● Open studio · Booking Jul → Sep '26 · ● Reading: Tufte, McLuhan</div>
+        <div class="body">
+          <div>
+            <div class="head">unreasonably <span class="ser">smart</span><br/><span class="blk">websites</span>.</div>
+          </div>
+          <div style="position:relative">
+            <div class="stamp">A+<br/>since '21</div>
+            <div class="ph"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </a>
+
+  <!-- DIR 02 -->
+  <a class="dir d2" href="directions/02-kinetic-playground.html">
+    <div class="idx">02 /<br/>03</div>
+    <div class="left">
+      <div class="tag"><span class="dot"></span>Toybox · Kinetic Playground</div>
+      <h2 class="name">Kinetic <span class="it">Playground.</span></h2>
+      <p class="descr">Type as toys. <b>Draggable blobs</b>, a magnetic custom cursor, words that warp on hover, big looping marquees and a tiled service board. Best if you want Aumatix to feel young, loud, and unmistakably a maker.</p>
+      <div class="chips">
+        <span class="chip">Cream + ink + chartreuse</span>
+        <span class="chip">Space Grotesk · Geist Mono</span>
+        <span class="chip">Drag · magnetic cursor · marquee</span>
+      </div>
+      <span class="open">Open the route ↗</span>
+    </div>
+    <div class="preview">
+      <div class="preview-card pv-02">
+        <div class="nv">
+          <span class="lg">aumatix<span>.</span></span>
+          <span class="lnks"><a>Services</a><a>Work</a><a>Talk</a></span>
+          <span>● 12:24</span>
+        </div>
+        <div class="big">software<br/><span class="out">that</span> misbehaves<br/><span class="gr">brilliantly.</span></div>
+        <div class="blob">drag</div>
+        <div class="blob blob2">↻</div>
+        <div class="marq">&nbsp;&nbsp;Open studio ✺ Web / AI / Automation ✺ Booking ✺ Open studio ✺ Web</div>
+      </div>
+    </div>
+  </a>
+
+  <!-- DIR 03 -->
+  <a class="dir d3" href="directions/03-soft-geometry.html">
+    <div class="idx">03 /<br/>03</div>
+    <div class="left">
+      <div class="tag"><span class="dot"></span>Pillow forms · Soft Geometry · <em style="font-family:Instrument Serif;font-style:italic;color:var(--peach)">recommended</em></div>
+      <h2 class="name">Soft <span class="it">Geometry.</span></h2>
+      <p class="descr">Pillowy primitives. <b>Rounded geometric type</b> next to soft gradient orbs that drift slowly across the page. Calm, warm, premium. Best if you want Aumatix to feel like a careful, modern studio that takes good care of the work.</p>
+      <div class="chips">
+        <span class="chip">Cream + peach + warm brown</span>
+        <span class="chip">Sora · DM Mono</span>
+        <span class="chip">Orbs · pillows · parallax</span>
+      </div>
+      <span class="open">Open the route ↗</span>
+    </div>
+    <div class="preview">
+      <div class="preview-card pv-03">
+        <div class="nav-pill">
+          <span class="lg"><span class="o"></span>aumatix</span>
+          <span>Work</span>
+          <span>Process</span>
+          <span class="cta">Talk →</span>
+        </div>
+        <div class="orb-a"></div>
+        <div class="orb-b"></div>
+        <div class="orb-c"></div>
+        <div class="big">s<span class="o"></span>ftware<br/>that feels <span class="pe">warm</span>.</div>
+        <div class="chip">● Booking Jul–Sep '26</div>
+      </div>
+    </div>
+  </a>
+
+</section>
+
+<footer>
+  <div><b>How to review</b> · click any route to open the live page; scroll to feel the motion.</div>
+  <div><b>Next</b> · we pick one route together, then commit · refine</div>
+  <div><b>© Aumatix 2026</b></div>
+</footer>
+
+<script>
+  // Gentle orb drift in preview 03
+  (function(){
+    const orbs = document.querySelectorAll('.pv-03 .orb-a, .pv-03 .orb-b, .pv-03 .orb-c');
+    let t = 0;
+    function tick(){
+      t += 0.008;
+      orbs.forEach((o,i)=>{
+        o.style.translate = `${Math.sin(t + i)*6}px ${Math.cos(t + i*0.7)*6}px`;
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+
+</body>
+</html>
